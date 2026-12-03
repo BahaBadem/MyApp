@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Gezgin",
+    "slug": "gezgin-istanbul",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#F8F5F0",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.gezgin.istanbul"
+    },
+    "android": {
+      "package": "com.gezgin.istanbul"
+    },
+    "web": {
+      "bundler": "metro",
+      "name": "Gezgin · İstanbul'u yeniden keşfet",
+      "themeColor": "#B85D43"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-status-bar"
+    ]
+  }
+}
