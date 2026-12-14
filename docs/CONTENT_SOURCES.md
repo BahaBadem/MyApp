@@ -1,6 +1,6 @@
 # Gezgin · Bölge İçerikleri Ve Kaynakları
 
-Araştırma tarihi: **3 Aralık 2026**. Kapsam: **64 yer, 175 yer/kategori önerisi, 56 kaynak bağlantısı**. Öneriler sırasızdır; rota hesaplanmaz.
+İlk araştırma tarihi: **3 Aralık 2026**. Kapsam: **64 yer, 175 yer/kategori önerisi, 56 kaynak bağlantısı**. **13 Aralık ek incelemesi:** 60 mekân/kıyı fotoğrafı, üç açıkça etiketlenen çevre görseli ve Barış Manço Evi için tarihli ziyaret güncellemesi eklendi; ilk araştırma tarihleri topluca değiştirilmedi. Öneriler sırasızdır; rota hesaplanmaz.
 
 ## Araştırmanın Kapsamı
 
@@ -10,7 +10,7 @@ Bazı resmî sayfalar doğrudan metin erişimi sağlamadığından bu sayfaları
 
 Saat ve fiyatlar uygulamaya sabitlenmedi. Güncel kapanışlar, giriş kısıtlamaları ve biletler için işletmeci sayfası esas alınmalı. İstanbul Arkeoloji Müzeleri için resmî sayfadaki kısmi salon kapanışlarına, Galata Kulesi için resmî refakat koşuluna not eklendi.
 
-Koordinatlar yaklaşık alan konumlarıdır; arazi ölçümü veya giriş kapısı doğrulaması yapılmadı. Görseller bölge kapaklarıdır; her kaydın kendi mekân fotoğrafı oldukları iddia edilmez. Mevcut 32 yer kimliği, kaydedilenleri korumak için muhafaza edildi. Çubuklu kaydı, resmî park listesiyle eşleşen Çubuklu İskele Parkı olarak somutlaştırıldı.
+Koordinatlar yaklaşık alan konumlarıdır; arazi ölçümü veya giriş kapısı doğrulaması yapılmadı. 60 kayıtta mekân/kıyı fotoğrafı, Balat/Karaköy/Belgrad Ormanı’nda yakın çevre veya genel görünüm, Yenikapı’nda bölge kapağı bulunur; nitelikleri detay ekranında ayrılır. [Görsel atıfları](ASSET_CREDITS.md) ve [13 Aralık inceleme kaydı](INTEGRATION_ACCEPTANCE.md) eklendi. Mevcut 32 yer kimliği, kaydedilenleri korumak için muhafaza edildi. Çubuklu kaydı, resmî park listesiyle eşleşen Çubuklu İskele Parkı olarak somutlaştırıldı.
 
 Bisiklet rehberlerindeki tüm bölümler ayrılmış bisiklet şeridi olarak yorumlanmadı; mevcut/paylaşımlı/planlanan yol ayrımı için İBB haritası bağlandı. Kent parkındaki doğa yürüyüşü ile orman yürüyüşü ayrıştırıldı. Park ve bahçe önerisi piknik veya ateş yakma izni anlamına gelmez.
 

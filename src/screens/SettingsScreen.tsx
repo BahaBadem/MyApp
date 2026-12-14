@@ -14,6 +14,8 @@ export default function SettingsScreen() {
     language: lang,
     t,
     state,
+    profile,
+    isAdmin,
     setState,
     openAuth,
     setSheet,
@@ -45,14 +47,14 @@ export default function SettingsScreen() {
           </View>
           <View style={{ flex: 1, gap: 6 }}>
             <Text style={{ color: c.text, fontSize: 21, fontFamily: serif }}>
-              {state.demoName || t.guest}
+              {profile?.displayName || t.guest}
             </Text>
             <Text style={{ color: c.muted, fontSize: 11, lineHeight: 18 }}>
-              {state.demoName ? t.localProfile : t.guestHint}
+              {profile ? (isAdmin ? "Admin" : t.localProfile) : t.guestHint}
             </Text>
           </View>
         </View>
-        {!state.demoName ? (
+        {!profile ? (
           <Button title={t.signIn} icon="person" onPress={openAuth} />
         ) : (
           <Button title={t.logout} secondary icon="logout" onPress={logout} />

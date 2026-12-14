@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Pressable, Text, View, useWindowDimensions } from "react-native";
-import { categories, districts, images } from "../data/catalog";
 import { useGezgin } from "../state/GezginContext";
 import { Icon } from "../components/Icon";
-import { Label, Photo, SectionTitle } from "../components/ui";
+import { Button, Label, Photo, SectionTitle } from "../components/ui";
 import { ArticleCard } from "../components/content";
 import { serif } from "../theme";
 import { titleCase } from "../utils/text";
@@ -19,9 +18,12 @@ export default function HomeScreen() {
     language: lang,
     t,
     articles,
+    categories, districts, homeContent: home, isAdmin, setSheet,
     navigate,
     setDetail,
   } = useGezgin();
+  const featured = districts.find((d) => d.id === home.district_id);
+  const activity = categories.find((c) => c.id === home.category_id);
   const { width } = useWindowDimensions();
   const wide = width >= 760;
   const [now, setNow] = useState(new Date());
@@ -68,6 +70,7 @@ export default function HomeScreen() {
 
   return (
     <>
+      {isAdmin && <View style={{ marginBottom: 16 }}><Button title={t.editContent} secondary icon="edit" onPress={() => setSheet({ type: "editContent", target: "home" })} /></View>}
       <View
         style={{
           backgroundColor: c.surface,
@@ -154,7 +157,7 @@ export default function HomeScreen() {
       </View>
 
       <View style={{ marginTop: 29, marginBottom: 25, gap: 11 }}>
-        <Label color={c.sage}>{t.greeting}</Label>
+        <Label color={c.sage}>{home.greeting[lang]}</Label>
         <Text
           style={{
             fontFamily: serif,
@@ -164,10 +167,10 @@ export default function HomeScreen() {
             letterSpacing: -1.2,
           }}
         >
-          {titleCase(t.homeTitle, lang)}
+          {titleCase(home.title[lang], lang)}
         </Text>
         <Text style={{ color: c.muted, fontSize: 13, lineHeight: 22 }}>
-          {t.homeSubtitle}
+          {home.subtitle[lang]}
         </Text>
       </View>
 
@@ -180,15 +183,17 @@ export default function HomeScreen() {
       >
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${titleCase(t.discoverDistrict, lang)}: Kadıköy`}
-          onPress={() => setDetail({ type: "district", id: "kadikoy" })}
+          disabled={!featured}
+          accessibilityState={{ disabled: !featured }}
+          accessibilityLabel={`${titleCase(t.discoverDistrict, lang)}: ${featured?.name || ""}`}
+          onPress={() => setDetail({ type: "district", id: home.district_id })}
           style={({ pressed }) => ({
             flex: wide ? 1.6 : undefined,
             opacity: pressed ? 0.87 : 1,
           })}
         >
           <Photo
-            uri={images.kadikoy}
+            uri={featured?.image || ""}
             dim
             style={{ height: wide ? 300 : 250, borderRadius: 25 }}
           >
@@ -227,7 +232,7 @@ export default function HomeScreen() {
                   letterSpacing: -1,
                 }}
               >
-                Kadıköy
+                {featured?.name}
               </Text>
               <Text
                 style={{
@@ -237,7 +242,7 @@ export default function HomeScreen() {
                   marginTop: 6,
                 }}
               >
-                {districts[0].subtitle[lang]}
+                {featured?.subtitle[lang]}
               </Text>
               <View
                 style={{
@@ -270,8 +275,10 @@ export default function HomeScreen() {
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={titleCase(t.activityButton, lang)}
-          onPress={() => setDetail({ type: "category", id: "cycling" })}
+          disabled={!activity}
+          accessibilityState={{ disabled: !activity }}
+          accessibilityLabel={titleCase(home.activity_button[lang], lang)}
+          onPress={() => setDetail({ type: "category", id: home.category_id })}
           style={({ pressed }) => ({
             flex: wide ? 1 : undefined,
             borderRadius: 25,
@@ -320,9 +327,9 @@ export default function HomeScreen() {
                 letterSpacing: -0.7,
               }}
             >
-              {titleCase(t.activityTitle, lang)}
+              {titleCase(home.activity_title[lang], lang)}
             </Text>
-            <Icon name="bicycle" size={wide ? 78 : 70} color={c.sage} />
+            <Icon name={activity?.icon || "compass"} size={wide ? 78 : 70} color={c.sage} />
           </View>
           {wide && (
             <Text
@@ -334,7 +341,7 @@ export default function HomeScreen() {
                 marginBottom: 17,
               }}
             >
-              {t.activitySubtitle}
+              {home.activity_subtitle[lang]}
             </Text>
           )}
           <View
@@ -346,7 +353,7 @@ export default function HomeScreen() {
             }}
           >
             <Text style={{ color: c.sage, fontSize: 12, fontWeight: "600" }}>
-              {titleCase(t.activityButton, lang)}
+              {titleCase(home.activity_button[lang], lang)}
             </Text>
             <Icon name="arrow" size={17} color={c.sage} />
           </View>

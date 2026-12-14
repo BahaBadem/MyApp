@@ -13,19 +13,22 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
-  categories,
-  districts,
-  contentSources,
   type Article,
   type Place,
 } from "../data/catalog";
-import { photoSources } from "../data/photoSources";
+import { allPhotoCredits } from "../data/placePhotos";
+import { visitUpdates } from "../data/visitUpdates";
 import { useGezgin } from "../state/GezginContext";
 import { toggleId, validStory } from "../state/model";
 import { Icon } from "./Icon";
 import { Author } from "./content";
 import { Button, Chip, Heading, Label, Photo, RoundButton } from "./ui";
+import AuthForm from "./AuthForm";
+import ContentEditor from "./ContentEditor";
 import { titleCase } from "../utils/text";
+import { hasCoordinates } from "../utils/maps";
+import PlacesMap from "./PlacesMap";
+import { formatVisitMinutes } from "../data/visitEstimates";
 
 export default function Sheets() {
   const {
@@ -39,6 +42,7 @@ export default function Sheets() {
     openMap,
     setSheet,
     deleteStory,
+    categories, districts, profile, isAdmin, moderate,
   } = useGezgin();
   const insets = useSafeAreaInsets();
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -101,7 +105,9 @@ export default function Sheets() {
             contentContainerStyle={{ padding: 24, paddingTop: 7 }}
           >
             {sheet?.type === "auth" ? (
-              <DemoForm />
+              <AuthForm />
+            ) : sheet?.type === "editContent" ? (
+              <ContentEditor key={`${sheet.target}:${sheet.id}`} target={sheet.target} id={sheet.id} />
             ) : sheet?.type === "write" ? (
               <StoryForm
                 key={sheet.article?.id || "new"}
@@ -148,13 +154,20 @@ export default function Sheets() {
                     ) : null;
                   })}
                 </View>
+                {isAdmin && <View style={{ marginBottom: 15 }}><Button title={t.editContent} secondary icon="edit" onPress={() => setSheet({ type: "editContent", target: "place", id: sheet.value.id })} /></View>}
                 <PlaceResearch place={sheet.value} />
+                <Text style={{ color: c.muted, fontSize: 12, lineHeight: 21, marginBottom: 18 }}>{sheet.value.estimatedVisitMinutes != null
+                  ? lang === "tr" ? `Tahmini Ziyaret Süresi: ${formatVisitMinutes(sheet.value.estimatedVisitMinutes, lang)}. Planlama tahminidir; ulaşım, sıra ve molaları kapsamaz. Seçtiğin aktiviteye göre değişebilir.`
+                    : `Estimated Visit: ${formatVisitMinutes(sheet.value.estimatedVisitMinutes, lang)}. A planning estimate excluding travel, queues and breaks. It may vary with your chosen activity.`
+                  : lang === "tr" ? "Bu yer için ziyaret süresi henüz eklenmedi." : "A visit duration has not been added for this place yet."}</Text>
+                <PlaceLocation key={sheet.value.id} place={sheet.value} />
                 <View style={{ flexDirection: "row", gap: 10 }}>
                   <View style={{ flex: 1 }}>
                     <Button
-                      title={t.map}
+                      title={lang === "tr" ? "Yol Tarifi" : "Directions"}
                       icon="external"
-                      onPress={() => openMap(sheet.value)}
+                      disabled={!hasCoordinates(sheet.value)}
+                      onPress={() => openMap(sheet.value, true)}
                     />
                   </View>
                   <RoundButton
@@ -197,6 +210,7 @@ export default function Sheets() {
                 </View>
                 <Heading title={sheet.value.title[lang]} />
                 <Author article={sheet.value} />
+                {!!sheet.value.status && <Text style={{ color: c.primary, marginTop: 12 }}>{sheet.value.status === "published" ? t.publishedStatus : t[sheet.value.status]}</Text>}
                 <Text
                   style={{
                     color: c.text,
@@ -208,6 +222,7 @@ export default function Sheets() {
                 >
                   {sheet.value.body[lang]}
                 </Text>
+                {(!sheet.value.status || sheet.value.status === "published") && (
                 <Button
                   title={
                     state.saved.blogs.includes(sheet.value.id)
@@ -218,11 +233,15 @@ export default function Sheets() {
                   secondary
                   onPress={() => toggleSave("blogs", sheet.value.id)}
                 />
-                {!!state.demoName &&
-                  sheet.value.author === state.demoName &&
-                  state.userArticles.some((a) => a.id === sheet.value.id) && (
+                )}
+                {isAdmin && sheet.value.status === "pending" && <View style={{ gap: 10, marginTop: 12 }}>
+                  <Button title={t.approve} onPress={() => void moderate(sheet.value, "published")} />
+                  <Button title={t.reject} secondary onPress={() => void moderate(sheet.value, "rejected")} />
+                </View>}
+                {isAdmin && sheet.value.status === "published" && <View style={{ marginTop: 12 }}><Button title={t.takeDown} secondary onPress={() => void moderate(sheet.value, "removed")} /></View>}
+                {!!profile && sheet.value.authorId === profile.id && (
                     <View style={{ gap: 10, marginTop: 10 }}>
-                      <Button
+                      {sheet.value.status !== "removed" && <Button
                         title={
                           lang === "tr" ? "Hikâyeyi düzenle" : "Edit story"
                         }
@@ -231,7 +250,7 @@ export default function Sheets() {
                         onPress={() =>
                           setSheet({ type: "write", article: sheet.value })
                         }
-                      />
+                      />}
                       {confirmDelete ? (
                         <View
                           style={{
@@ -249,8 +268,8 @@ export default function Sheets() {
                             }}
                           >
                             {lang === "tr"
-                              ? "Bu hikâye cihazından silinecek."
-                              : "This story will be deleted from this device."}
+                              ? "Bu yazı hesabından ve topluluk listesinden silinecek."
+                              : "This story will be deleted from your account and the community."}
                           </Text>
                           <Button
                             title={t.deleteStory}
@@ -285,18 +304,39 @@ export default function Sheets() {
   );
 }
 
+function PlaceLocation({ place }: { place: Place }) {
+  const { colors: c, language: lang } = useGezgin();
+  const [visible, setVisible] = useState(false);
+  if (!hasCoordinates(place)) return <Text style={{ color: c.muted, lineHeight: 22, marginBottom: 16 }}>
+    {lang === "tr" ? "Bu yerin konum bilgisi henüz eklenmedi." : "Location information has not been added for this place yet."}
+  </Text>;
+  return <View style={{ gap: 12, marginBottom: 18 }}>
+    <Button secondary icon="pin" title={lang === "tr" ? visible ? "Haritayı Gizle" : "Uygulamada Haritayı Göster" : visible ? "Hide Map" : "Show Map Here"} onPress={() => setVisible((value) => !value)} />
+    {visible && <>
+      <PlacesMap places={[place]} selectedId={place.id} onSelect={() => {}} height={280} />
+      <Text style={{ color: c.muted, fontSize: 11, lineHeight: 19 }}>{lang === "tr"
+        ? "İşaret yaklaşık konumu gösterir; giriş noktası farklı olabilir. Yol tarifinden önce ziyaret notunu kontrol et."
+        : "The marker shows an approximate location; the entrance may differ. Check the visitor note before getting directions."}</Text>
+    </>}
+  </View>;
+}
+
 function PlaceResearch({ place }: { place: Place }) {
-  const { colors: c, language: lang, t, setToast } = useGezgin();
-  const date = new Date(`${place.checkedAt}T12:00:00Z`).toLocaleDateString(
+  const { colors: c, language: lang, t, setToast, categories, contentSources } = useGezgin();
+  const checked = new Date(`${place.checkedAt}T12:00:00Z`);
+  const date = Number.isNaN(checked.valueOf()) ? (lang === "tr" ? "Tarih belirtilmedi" : "Date unavailable") : checked.toLocaleDateString(
     lang === "tr" ? "tr-TR" : "en-GB",
     { day: "numeric", month: "long", year: "numeric" },
   );
+  const update = visitUpdates[place.id];
+  const openSource = (url: string) => Linking.openURL(url).catch(() => setToast(t.sourceError));
   return (
     <View style={{ gap: 18, marginBottom: 24 }}>
       <View style={{ gap: 13 }}>
         <Label color={c.sage}>{t.placeActivities}</Label>
         {place.categoryIds.map((id) => {
-          const category = categories.find((item) => item.id === id)!;
+          const category = categories.find((item) => item.id === id);
+          if (!category || !place.activities[id]) return null;
           return (
             <View key={id} style={{ gap: 4 }}>
               <Text style={{ color: c.text, fontSize: 13, fontWeight: "600" }}>
@@ -330,9 +370,25 @@ function PlaceResearch({ place }: { place: Place }) {
           {t.approximateLocation}
         </Text>
         <Text style={{ color: c.muted, fontSize: 11, lineHeight: 20 }}>
-          {t.areaCoverPhoto}
+          {place.photoKind === "place" ? (lang === "tr" ? "Görsel bu mekâna aittir; ekrana göre kırpılır." : "The photo depicts this place and is cropped to fit.")
+            : place.photoKind === "custom" ? (lang === "tr" ? "Yönetici tarafından eklenen görsel; kaynak bilgisi belirtilmedi." : "An administrator-provided image; source information has not been supplied.") : t.areaCoverPhoto}
         </Text>
+        {place.photoCredit && <View style={{ gap: 8 }}>
+          <Text style={{ color: c.muted, fontSize: 11, lineHeight: 19 }}>{place.photoCredit.label}</Text>
+          <Text style={{ color: c.muted, fontSize: 11, lineHeight: 19 }}>{place.photoCredit.author} · {place.photoCredit.license}</Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
+            <Pressable accessibilityRole="link" onPress={() => void openSource(place.photoCredit!.source)} style={{ minHeight: 40, justifyContent: "center" }}><Text style={{ color: c.primary, fontSize: 11, textDecorationLine: "underline" }}>{lang === "tr" ? "Fotoğraf Kaynağı" : "Photo Source"}</Text></Pressable>
+            <Pressable accessibilityRole="link" onPress={() => void openSource(place.photoCredit!.licenseUrl)} style={{ minHeight: 40, justifyContent: "center" }}><Text style={{ color: c.primary, fontSize: 11, textDecorationLine: "underline" }}>{lang === "tr" ? "Lisans" : "License"}</Text></Pressable>
+          </View>
+        </View>}
       </View>
+      {update && <View style={{ padding: 15, borderRadius: 14, backgroundColor: c.sageSoft, gap: 10 }}>
+        <Label color={c.sage}>{lang === "tr" ? "Ziyaret Öncesi Güncel Not" : "Visitor Update"}</Label>
+        <Text style={{ color: c.text, fontSize: 12, lineHeight: 21 }}>{update.address}</Text>
+        <Text style={{ color: c.muted, fontSize: 12, lineHeight: 21 }}>{update.note[lang]}</Text>
+        <Text style={{ color: c.muted, fontSize: 11 }}>{lang === "tr" ? "Kaynak Kontrolü" : "Source Checked"}: {new Date(`${update.checkedAt}T12:00:00Z`).toLocaleDateString(lang === "tr" ? "tr-TR" : "en-GB")}</Text>
+        <Pressable accessibilityRole="link" onPress={() => void openSource(update.source.url)} style={{ minHeight: 40, justifyContent: "center" }}><Text style={{ color: c.primary, fontSize: 12, textDecorationLine: "underline" }}>{update.source.title}</Text></Pressable>
+      </View>}
       <View style={{ gap: 8 }}>
         <Label color={c.sage}>{t.contentSources}</Label>
         <Text style={{ color: c.muted, fontSize: 11, lineHeight: 19 }}>
@@ -340,6 +396,7 @@ function PlaceResearch({ place }: { place: Place }) {
         </Text>
         {place.sourceIds.map((id) => {
           const source = contentSources[id];
+          if (!source) return null;
           return (
             <Pressable
               key={id}
@@ -393,15 +450,15 @@ function PhotoCredits() {
         }
         subtitle={
           lang === "tr"
-            ? "Semt kapakları Wikimedia Commons üzerinden yüklenir. Fotoğraflar ekrana göre kırpılır; mekân kartları ilgili semtin kapağını kullanır."
-            : "District covers are loaded from Wikimedia Commons and cropped to fit. Place cards reuse the district cover."
+            ? "Bölge kapakları ve kaynaklı mekân fotoğrafları Wikimedia Commons üzerinden yüklenir. Fotoğraflar ekrana göre kırpılır. Her fotoğrafın yazarı, kaynağı ve lisansı aşağıdadır."
+            : "District covers and sourced place photos load from Wikimedia Commons and are cropped to fit. Authors, sources and licences are listed below."
         }
       />
       <View style={{ gap: 23 }}>
-        {Object.values(photoSources).map((photo) => (
-          <View key={photo.district} style={{ gap: 9 }}>
+        {allPhotoCredits.map((photo) => (
+          <View key={photo.image} style={{ gap: 9 }}>
             <Text style={{ color: c.text, fontSize: 16, fontWeight: "600" }}>
-              {photo.district}
+              {photo.label}
             </Text>
             <Text style={{ color: c.muted, fontSize: 12 }}>
               {photo.author} · {photo.license}
@@ -429,68 +486,8 @@ function PhotoCredits() {
   );
 }
 
-function DemoForm() {
-  const { colors: c, t, completeDemo } = useGezgin();
-  const [name, setName] = useState("");
-  const [error, setError] = useState(false);
-  const submit = () =>
-    name.trim().length >= 2 ? completeDemo(name) : setError(true);
-  return (
-    <View>
-      <View
-        style={{
-          width: 66,
-          height: 66,
-          backgroundColor: c.primarySoft,
-          alignItems: "center",
-          justifyContent: "center",
-          borderRadius: 24,
-          marginBottom: 21,
-        }}
-      >
-        <Icon name="compass" color={c.primary} size={36} />
-      </View>
-      <Heading title={t.demoTitle} subtitle={t.demoBody} />
-      <Label style={{ marginBottom: 10 }}>{t.name}</Label>
-      <TextInput
-        accessibilityLabel={t.name}
-        value={name}
-        onChangeText={setName}
-        maxLength={40}
-        autoComplete="off"
-        placeholder={t.namePlaceholder}
-        placeholderTextColor={c.muted}
-        style={[
-          styles.input,
-          {
-            color: c.text,
-            backgroundColor: c.surface,
-            borderColor: c.border,
-            marginBottom: 17,
-          },
-        ]}
-        onSubmitEditing={submit}
-      />
-      {error && (
-        <Text
-          accessibilityLiveRegion="polite"
-          style={{
-            color: c.primary,
-            fontSize: 12,
-            lineHeight: 20,
-            marginBottom: 15,
-          }}
-        >
-          {t.demoNameError}
-        </Text>
-      )}
-      <Button title={t.demoButton} icon="arrow" onPress={submit} />
-    </View>
-  );
-}
-
 function StoryForm({ article }: { article?: Article }) {
-  const { colors: c, language: lang, t, publishStory } = useGezgin();
+  const { colors: c, language: lang, t, publishStory, districts, categories } = useGezgin();
   const [title, setTitle] = useState(article?.title[lang] || "");
   const [body, setBody] = useState(article?.body[lang] || "");
   const [selectedDistricts, setDistricts] = useState<string[]>(
@@ -500,6 +497,7 @@ function StoryForm({ article }: { article?: Article }) {
     article?.categoryIds || [],
   );
   const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
   return (
     <View>
       <Heading title={t.storyTitle} subtitle={t.storyHint} />
@@ -593,20 +591,24 @@ function StoryForm({ article }: { article?: Article }) {
         </Text>
       )}
       <Button
-        title={t.publish}
+        title={busy ? t.working : t.publish}
+        disabled={busy}
         icon="edit"
-        onPress={() => {
+        onPress={async () => {
+          if (busy) return;
           if (!validStory(title, body, selectedDistricts, selectedCategories)) {
             setError(true);
             return;
           }
-          publishStory(
+          setBusy(true);
+          await publishStory(
             title,
             body,
             selectedDistricts,
             selectedCategories,
             article?.id,
           );
+          setBusy(false);
         }}
       />
       <Text

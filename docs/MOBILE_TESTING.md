@@ -1,6 +1,14 @@
 # Gezgin · iPhone Ve Android Test Rehberi
 
-Bu yönerge mevcut Expo **58.1.1 / SDK 58** projesi içindir. Kullanıcının hem iPhone hem Android telefonuna erişimi vardır. Native cihaz testleri henüz yapılmadı; aşağıdaki tablo sonuçları toplamak içindir. Tarayıcıda dar ekran kontrolü ve JavaScript paketleme, native cihaz testi yerine geçmez.
+Bu yönerge mevcut Expo **58.1.1 / SDK 58** projesi içindir. Gerçek iPhone ilk açılışı ve onaylı ortak blogun telefonda görünmesi kullanıcı tarafından doğrulandı. **13 Aralık’ta iPhone haritası, işaretten yer detayı ve konum izni sonrası 3 km yakınlık akışı da doğrulandı.** Android fiziksel cihaz testi 13 Aralık kullanıcı kararıyla kapsam dışıdır. **Son iPhone form/klavye, yeniden açılış kalıcılığı ve ağ toparlanması da kullanıcı tarafından geçti bildirildi; T10/T21 kapatıldı.** Tek tek fiziksel olarak denenmeyen satırlar aşağıda korunur. Tarayıcıda dar ekran kontrolü ve JavaScript paketleme, native cihaz testi yerine geçmez.
+
+**6 Aralık durumu:** Kullanıcının şu anda yalnızca iPhone'u yanında. İlk başlatma denemesi başka proje klasöründe `package.json` bulunamadığı için telefona ulaşmadı. Aşağıdaki komut, terminalin mevcut klasöründen bağımsız olarak doğru projeyi başlatır:
+
+```sh
+npm --prefix /Users/ahmetbahabuyukadem/Desktop/MyApp run mobile -- --clear
+```
+
+Kod/SQL ve canlı kabul ayrımı [T14_ACCEPTANCE.md](T14_ACCEPTANCE.md) dosyasındadır. 6–7 Aralık'ta iPhone ilk açılışı ve onaylı blogun görünmesi kullanıcı tarafından geçti bildirildi; 13 Aralık kapanış sonuçları aşağıda ve [son kabul kaydında](RELEASE_ACCEPTANCE.md) bulunur.
 
 ## Önce Sürüm Uyumluluğu
 
@@ -27,7 +35,7 @@ Hata hâlâ “proje SDK 57 kullanıyor” diyorsa eski sunucuya veya başka pro
 ## Telefonda Başlatma
 
 1. Bilgisayar ile telefonu aynı Wi-Fi ağına bağla.
-2. Uyumlu Expo Go’yu telefona kur. iPhone’da Expo CLI ve Expo Go içinde **aynı Expo hesabına** giriş yap. Bu hesap Gezgin’in demo profili değildir.
+2. Uyumlu Expo Go’yu telefona kur. iPhone’da Expo CLI ve Expo Go içinde **aynı Expo hesabına** giriş yap. Bu hesap Gezgin uygulamasındaki Supabase hesabından ayrıdır.
 3. Mac Terminal’de proje klasörüne geç:
 
 ```sh
@@ -86,30 +94,36 @@ Sonuç örneğin `192.168.1.20` ise proje bağlantısı `exp://192.168.1.20:8081
 - iPhone’da uyumlu Expo Go kuruluysa bu bağlantıyı Safari’den aç. Aynı Expo hesabı koşulu devam eder.
 - Kod değişince sunucuyu `Ctrl+C` ile durdurup tekrar başlat; telefonda projeyi yeniden aç. `CI=1` modunda otomatik yenileme ve terminal kısayolları beklenmez.
 
-## İki Telefonda Aynı Kontrol Listesi
+## iPhone Kontrolleri Ve Android Kapsam Kaydı
 
 Tablodaki sonuçları **Geçti / Hata / Denenmedi** olarak doldur. Hata olursa hangi adımda oluştuğunu ve terminaldeki hata metnini kaydet.
 
 | Kontrol | Beklenen davranış | iPhone | Android |
 | --- | --- | --- | --- |
-| İlk açılış | Gezgin ana sayfada açılır; uygulama çökmez. | Denenmedi | Denenmedi |
-| Alt menü | Kaydedilenler, Bölgeler, ortada Ana Sayfa, Topluluk, Ayarlar açılır. | Denenmedi | Denenmedi |
-| Sekiz bölge | Her bölgede dokuz kategori başlığı ve kategori altındaki kartlar görünür. | Denenmedi | Denenmedi |
-| Arama | `Üsküdar` bulunur; eşleşmeyen aramada boş durum gösterilir. | Denenmedi | Denenmedi |
-| Yer detayı | Açıklama, kategoriye özel aktiviteler, ziyaret notu, kaynak/tarih gösterilir. | Denenmedi | Denenmedi |
-| Dış harita | Haritada Aç, telefonun harita uygulamasını veya web yedeğini açar. | Denenmedi | Denenmedi |
-| Kaynak | Bir resmî kaynak bağlantısı tarayıcıda açılır veya hata geri bildirimi gösterilir. | Denenmedi | Denenmedi |
-| Misafir kaydı | Kaydetme ve yazı oluşturma eylemi demo profiline yönlendirir. | Denenmedi | Denenmedi |
-| Demo favori | Görünen adla devam edince bekleyen kayıt tamamlanır; doğru koleksiyonda görünür. | Denenmedi | Denenmedi |
-| Yazı formu | Boş/geçersiz form reddedilir; geçerli başlık/metin/etiketlerle cihazda yazı oluşur. | Denenmedi | Denenmedi |
-| Kendi yazısı | Cihazdaki yazı düzenlenir; silme onayından sonra kaldırılır. | Denenmedi | Denenmedi |
-| Dil/tema | TR/EN ve koyu mod değişir; metinler taşmaz. | Denenmedi | Denenmedi |
-| Yeniden açılış | Ana sayfa açılır; dil, tema, demo adı, favori ve yazı korunur. | Denenmedi | Denenmedi |
-| Klavye/çentik | Yazı formu klavye altında kalmaz; üst ve alt güvenli alanlar uygundur. | Denenmedi | Denenmedi |
-| Geri/kapat | Açık pencere kapanır; Android geri tuşu önce pencere/detaydan geri döner. | Denenmedi | Denenmedi |
-| Ağ kesintisi | Proje ilk kez yüklendikten sonra ağı kesip hava yenilemesini dene; uydurma sıcaklık gösterilmez. | Denenmedi | Denenmedi |
+| İlk açılış | Gezgin ana sayfada açılır; uygulama çökmez. | Geçti — kullanıcı bildirimi (6 Aralık); model/sürüm bekliyor | Kapsam Dışı |
+| Ortak topluluk yayını | Web'de adminin onayladığı test yazısı telefonda yenilemeden sonra görünür. | Geçti — kullanıcı bildirimi (7 Aralık) | Kapsam Dışı |
+| Alt menü | Kaydedilenler, Bölgeler, ortada Ana Sayfa, Topluluk, Ayarlar açılır. | Denenmedi | Kapsam Dışı |
+| Sekiz bölge | Her bölgede dokuz kategori başlığı ve kategori altındaki kartlar görünür. | Denenmedi | Kapsam Dışı |
+| Arama | `Üsküdar` bulunur; eşleşmeyen aramada boş durum gösterilir. | Denenmedi | Kapsam Dışı |
+| Yer detayı | Açıklama, kategoriye özel aktiviteler, ziyaret notu, kaynak/tarih gösterilir. | Denenmedi | Kapsam Dışı |
+| Uygulama içi harita | Bölgeler → Harita’da yer işaretleri görünür; işaret doğru detayı açar. | Geçti — kullanıcı bildirimi (13 Aralık) | Kapsam Dışı |
+| Yakınımdaki Yerler | İstekle konum izni; 3 km başlangıcı ve sonuç/boş sonuç; 1/3/5/10 km seçenekleri. | Geçti — kullanıcı bildirimi (13 Aralık) | Kapsam Dışı |
+| Dış yol tarifi ve dönüş | Yer detayında Yol Tarifi doğru konumu açar; Gezgin’e dönünce filtreler korunur. | Geçti — kullanıcı bildirimi (13 Aralık) | Kapsam Dışı |
+| Konum izni reddi | Yakınlık devre dışı kalır, açıklama görünür ve diğer filtreler çalışır. Başarısız yenilemede eski konum temizlenir. | Denenmedi | Kapsam Dışı |
+| Konum servisi kapalı | Açıklama görünür, uygulama çökmez; diğer filtreler kullanılabilir. | Denenmedi | Kapsam Dışı |
+| Bekleyen konumu iptal | Vazgeç/Tümünü Temizle sonrası geç gelen konum sonuçları filtreleri geri getirmez. | Denenmedi | Kapsam Dışı |
+| Kaynak | Bir resmî kaynak bağlantısı tarayıcıda açılır veya hata geri bildirimi gösterilir. | Denenmedi | Kapsam Dışı |
+| Misafir kaydı | Kaydetme ve yazı oluşturma eylemi gerçek giriş formuna yönlendirir. Bağlantı yoksa açık açıklama gösterilir. | Denenmedi | Kapsam Dışı |
+| Hesap favorisi | Gerçek girişten sonra bekleyen kayıt tamamlanır; başka hesapta görünmez. | Denenmedi | Kapsam Dışı |
+| Yazı formu | Boş/geçersiz form reddedilir; geçerli başlık/metin/etiketlerle yayın isteği oluşur. Admin onayına kadar yalnızca yazarı ve admin görür. | Denenmedi | Kapsam Dışı |
+| Kendi yazısı | Kendi yazısı düzenlenince yeniden onaya gider; silme onayından sonra kaldırılır. | Denenmedi | Kapsam Dışı |
+| Dil/tema | TR/EN ve koyu mod değişir; metinler taşmaz. | Değişim/kalıcılık geçti — kullanıcı bildirimi; tüm ekranlarda taşma ayrı ölçülmedi | Kapsam Dışı |
+| Yeniden açılış | Ana sayfa açılır; dil/tema korunur. Geçerli oturum geri yüklenir; hesaba ait favoriler ve yazılar sunucudan gelir. | Geçti — kullanıcı bildirimi (13 Aralık son kabulü) | Kapsam Dışı |
+| Klavye/çentik | Yazı formu klavye altında kalmaz; üst ve alt güvenli alanlar uygundur. | Geçti — kullanıcı bildirimi (13 Aralık son kabulü) | Kapsam Dışı |
+| Geri/kapat | Açık pencere kapanır; Android geri tuşu önce pencere/detaydan geri döner. | Denenmedi | Kapsam Dışı |
+| Ağ kesintisi | Proje ilk kez yüklendikten sonra ağı kesip hava yenilemesini dene; uydurma sıcaklık gösterilmez. | Geçti — kullanıcı bildirimi (13 Aralık son kabulü) | Kapsam Dışı |
 
-Veriler cihaz bazlıdır: iPhone’da oluşturduğun yazının Android’de görünmemesi bu prototipte beklenen davranıştır. Demo adı gerçek hesap değildir. Filtreler, uygulama içi harita ve ortak topluluk henüz test edilecek hazır özellikler değildir.
+Hesap/favori/ortak topluluk kontrolleri için önce [Supabase kurulumu](SUPABASE_SETUP.md) tamamlanır. Aynı hesabın favorileri iki cihazda yenilemeden sonra aynı olmalı; adminin onayladığı yazı başka hesapta da görünmelidir. Bağlantı yokken yalnızca örnek katalog testi yapılır; hesap/yayın kontrolleri geçmiş sayılmaz. Filtre ve uygulama içi haritanın kararları ve T17–T18 kabul durumu [FILTERS_AND_MAPS.md](FILTERS_AND_MAPS.md) dosyasındadır.
 
 Hava ve fotoğraf internet ister; Expo geliştirme sunucusuna ilk yükleme de bağlantı gerektirir. Ağ kesme deneyi tam çevrimdışı uygulama desteği testi olarak yorumlanmaz.
 
@@ -118,16 +132,18 @@ Hava ve fotoğraf internet ister; Expo geliştirme sunucusuna ilk yükleme de ba
 - **iOS:** Mac’te tam Xcode’u kur, Xcode → Settings → Components bölümünden iOS runtime ekle. Simulator hazır olduğunda `npm run ios` çalıştır.
 - **Android:** Android Studio’da bir sanal cihaz oluşturup başlat; ardından `npm run android` çalıştır.
 
-Bu bilgisayarda kontrol sırasında yalnız Command Line Tools seçiliydi; `simctl` ve PATH üzerinde `adb` bulunamadı. Bu nedenle bu belge native test yapılmış gibi sonuç içermez. Telefonlarda Expo Go testi için Android Studio veya Xcode kurulması gerekmez; SDK uyumluluğu yine gerekir.
+Bu bilgisayarda kontrol sırasında yalnız Command Line Tools seçiliydi; `simctl` ve PATH üzerinde `adb` bulunamadı. Bu bilgisayarda emülatör testi yapılmadı; fiziksel iPhone sonuçları kullanıcı bildirimine dayanır. Telefonlarda Expo Go testi için Android Studio veya Xcode kurulması gerekmez; SDK uyumluluğu yine gerekir.
 
 ## Test Kaydı Şablonu
+
+**13 Aralık T17–T18 cihaz bilgisi:** Kullanıcının yanında yalnız iPhone var. Bildirilen işletim sistemi **iOS 27.2.1**, desteklenen Expo SDK **58**. Telefon modeli ve Expo Go uygulamasının tam sürüm numarası henüz paylaşılmadı. Harita/işaret→detay, izinli konum/3 km yakınlık ve dış yol tarifi/filtrelerin korunması kullanıcı tarafından geçti bildirildi. Android fiziksel test kullanıcı tarafından kapsamdan çıkarıldı. T17–T18 mevcut kanıtlarla kapatıldı.
 
 ```text
 Tarih:
 Telefon modeli / işletim sistemi:
 Expo Go sürümü / desteklediği SDK:
 Bağlantı: LAN / Tunnel
-İlgili görev: T10
+İlgili görev: T10 / T17 / T18
 Kontrol adımı:
 Sonuç: Geçti / Hata
 Beklenen / gözlenen:

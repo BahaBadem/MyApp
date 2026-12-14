@@ -1,0 +1,1160 @@
+{
+  "title": "Gezgin - Final Project Documentation",
+  "commit_count": 2,
+  "head": "49153bfb594345f4ffbea6a8cfefac8ac641dc10",
+  "pages": [
+    {
+      "type": "cover",
+      "title": "Gezgin",
+      "description": "Gezgin is a mobile discovery app that helps Istanbul residents and visitors find places and activities that match their interests. It combines a curated city catalogue, flexible filters, maps, personal collections and an admin-moderated community.",
+      "page_number": 1
+    },
+    {
+      "section": "01 / PROJECT OVERVIEW",
+      "title": "A personal guide to Istanbul",
+      "subtitle": "Project name: Gezgin  |  Mobile Application Development final project",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Problem and target users"
+        },
+        {
+          "type": "paragraph",
+          "text": "Choosing what to do in a large city often means searching across separate maps, travel guides and social posts. Gezgin brings practical, interest-based suggestions into one navigable app. It is designed for Istanbul residents, students and visitors planning a short outing or a weekend activity."
+        },
+        {
+          "type": "heading",
+          "text": "Key features"
+        },
+        {
+          "type": "bullet",
+          "text": "Curated discovery: 64 places in 8 Istanbul areas, organised into 9 activity categories and 175 place-specific activity suggestions."
+        },
+        {
+          "type": "bullet",
+          "text": "Flexible search: Turkish-character-tolerant place search, multiple activities, multiple areas and estimated visit-duration limits."
+        },
+        {
+          "type": "bullet",
+          "text": "Maps and nearby search: switch between a list and map, open marker details, request a one-time location and search within 1, 3, 5 or 10 km."
+        },
+        {
+          "type": "bullet",
+          "text": "Personal collections: sign in with Supabase Auth and save places, activities and published stories to your own account."
+        },
+        {
+          "type": "bullet",
+          "text": "Community: write, edit and delete your own stories; submit them for admin review before publication."
+        },
+        {
+          "type": "bullet",
+          "text": "Administration: approve, reject or withdraw stories and edit bilingual home, area and place content."
+        },
+        {
+          "type": "bullet",
+          "text": "Preferences and visitor information: English/Turkish, light/dark mode, persisted settings, Istanbul weather, visitor notes and photo/source credits."
+        },
+        {
+          "type": "heading",
+          "text": "Release coverage"
+        },
+        {
+          "type": "paragraph",
+          "text": "Areas: Kadıköy, Üsküdar, Beşiktaş, Fatih, Beyoğlu, Sarıyer, Beykoz and Adalar. Categories: Cycling, Nature Walks, Scenic Views, Fishing, Historic Places, Museums, Photography, Coastal Walks, and Parks & Picnics."
+        }
+      ],
+      "page_number": 2
+    },
+    {
+      "section": "02 / TECH STACK",
+      "title": "Technologies and architecture",
+      "subtitle": "Versions below come from the current release package files.",
+      "blocks": [
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Layer",
+              "Technology",
+              "Purpose"
+            ],
+            [
+              "App runtime",
+              "Expo 58.1.1 / SDK 58",
+              "Expo Go development and multi-platform bundling."
+            ],
+            [
+              "User interface",
+              "React 19.3.0 / React Native 0.88.1",
+              "Shared screens and reusable UI components."
+            ],
+            [
+              "Language",
+              "TypeScript ~6.0.3",
+              "Typed components, domain data and service boundaries."
+            ],
+            [
+              "State / navigation",
+              "React Context + React state",
+              "Session, catalogue, preferences, tabs, details and modal sheets."
+            ],
+            [
+              "Backend",
+              "Supabase Auth + PostgreSQL",
+              "Email/password accounts, shared content, favourites and RLS access rules."
+            ],
+            [
+              "Maps / location",
+              "react-native-maps 1.29.11; expo-location ~58.0.24",
+              "Native maps and foreground location; Leaflet / OpenStreetMap in the web preview."
+            ],
+            [
+              "Persistence / network",
+              "expo-file-system; localStorage; fetch",
+              "Native device files, web storage and Auth/PostgREST requests."
+            ],
+            [
+              "Other services / tests",
+              "Open-Meteo; Wikimedia Commons; Node test runner; PGlite",
+              "Weather, credited photos, automated tests and local PostgreSQL/RLS checks."
+            ]
+          ],
+          "widths": [
+            0.19,
+            0.34,
+            0.47
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "How the pieces fit together"
+        },
+        {
+          "type": "paragraph",
+          "text": "Screens and reusable components read shared state from GezginContext. Service modules use fetch to call Supabase Auth and PostgREST. PostgreSQL row-level security enforces user ownership and admin permissions on the server."
+        },
+        {
+          "type": "paragraph",
+          "text": "The five bottom tabs use React state; detail views and modal sheets are also managed in Context. Expo Router and React Navigation are not dependencies. Native session/preferences use app files; the web preview uses localStorage. Passwords are never persisted by the app."
+        }
+      ],
+      "page_number": 3
+    },
+    {
+      "section": "03 / SETUP & RUN",
+      "title": "Install and configure the app",
+      "subtitle": "Prerequisites: Node.js, npm, a Supabase project and a compatible Expo Go app.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The recorded development environment is Node 24.21.0 and npm 11.19.0. The mobile release targets Expo Go compatible with SDK 58. Use a phone and computer on the same local network for LAN development."
+        },
+        {
+          "type": "heading",
+          "text": "1. Obtain the release source and install dependencies"
+        },
+        {
+          "type": "code",
+          "text": "git clone https://github.com/BahaBadem/MyApp.git\ncd MyApp\nnpm ci\ncp .env.example .env"
+        },
+        {
+          "type": "callout",
+          "text": "Release snapshot: the final working-tree changes were not yet committed when this report was created. The clone commands reproduce the documented release after those changes are committed and pushed. Until then, use the current project working tree. See the Git record on page 7."
+        },
+        {
+          "type": "heading",
+          "text": "2. Add the public Supabase configuration"
+        },
+        {
+          "type": "paragraph",
+          "text": "In .env, replace the placeholders with your own project URL and publishable API key. Use a return URL that is allowed in the Supabase URL configuration."
+        },
+        {
+          "type": "code",
+          "text": "EXPO_PUBLIC_SUPABASE_URL=https://PROJECT_REF.supabase.co\nEXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...\nEXPO_PUBLIC_AUTH_REDIRECT_URL=http://localhost:8081/"
+        },
+        {
+          "type": "paragraph",
+          "text": "EXPO_PUBLIC_ variables are visible in the client bundle. Never put a service-role/secret key or a database password here. Local .env files are excluded from Git."
+        },
+        {
+          "type": "heading",
+          "text": "3. Prepare a new backend"
+        },
+        {
+          "type": "paragraph",
+          "text": "Create a Supabase project, then run npm run db:prepare. In its SQL Editor, execute the complete generated build/supabase-setup.sql once. It contains the schema, migrations, access rules and seed data. Expected catalogue counts: 8 areas, 9 categories, 64 places and 175 place-category relations."
+        }
+      ],
+      "page_number": 4
+    },
+    {
+      "section": "03 / SETUP & RUN",
+      "title": "Start the backend-connected demo",
+      "subtitle": "Continue after dependency installation and public environment configuration.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "4. Configure Auth and, optionally, the first admin"
+        },
+        {
+          "type": "paragraph",
+          "text": "Enable the Email provider and sign-ups. In Authentication > URL Configuration, set the development Site URL and allowed redirect URL to http://localhost:8081/. The current course demo has Confirm email disabled; registration creates a real Auth session. If confirmation is enabled, verify the email and then sign in."
+        },
+        {
+          "type": "paragraph",
+          "text": "For a new installation, create your own account in the app. The Supabase project owner can assign its UUID to the admin role in the SQL Editor. Expect exactly one updated row; an app user cannot grant this role."
+        },
+        {
+          "type": "code",
+          "text": "update public.user_roles\nset role = 'admin'\nwhere user_id = 'YOUR_AUTH_USER_UUID';"
+        },
+        {
+          "type": "callout",
+          "text": "Apply the complete setup only to a fresh database. Do not rerun all migrations against the existing configured project. The seed is repeatable and preserves existing rows. The detailed setup guide is docs/SUPABASE_SETUP.md."
+        },
+        {
+          "type": "heading",
+          "text": "5. Launch on iPhone or Android"
+        },
+        {
+          "type": "code",
+          "text": "npm run mobile"
+        },
+        {
+          "type": "paragraph",
+          "text": "Keep Metro running. Scan the QR code using the iPhone Camera or the Expo Go scanner on Android. If LAN access is blocked, use npm run mobile:tunnel. Phone and computer need internet for shared content, maps, photos and weather."
+        },
+        {
+          "type": "heading",
+          "text": "6. Launch the web development preview"
+        },
+        {
+          "type": "code",
+          "text": "npm run web -- --port 8081"
+        },
+        {
+          "type": "paragraph",
+          "text": "Open http://localhost:8081/. Restart Metro after changing .env (npm run mobile -- --clear). Without Supabase configuration, the bundled catalogue can be explored; accounts, shared publishing and server favourites require a configured backend. On a phone, localhost refers to that phone, so email return links need an accessible LAN or HTTPS address."
+        }
+      ],
+      "page_number": 5
+    },
+    {
+      "section": "04 / FEATURES & ACCESS",
+      "title": "From discovery to contribution",
+      "subtitle": "Five tabs: Saved, Areas, Home, Community and Settings.",
+      "blocks": [
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Capability",
+              "Guest",
+              "Signed-in user",
+              "Admin"
+            ],
+            [
+              "Read areas, places and published stories",
+              "Yes",
+              "Yes",
+              "Yes"
+            ],
+            [
+              "Save favourites",
+              "Sign in required",
+              "Own account only",
+              "Own account only"
+            ],
+            [
+              "Submit a story",
+              "Sign in required",
+              "For review",
+              "For review"
+            ],
+            [
+              "Edit / delete an owned story",
+              "No",
+              "Subject to status rules",
+              "Same ownership rules"
+            ],
+            [
+              "Approve / reject / withdraw stories",
+              "No",
+              "No",
+              "Yes"
+            ],
+            [
+              "Edit home / area / place content",
+              "No",
+              "No",
+              "Yes"
+            ],
+            [
+              "Grant admin roles in the app",
+              "No",
+              "No",
+              "No"
+            ]
+          ],
+          "widths": [
+            0.37,
+            0.18,
+            0.225,
+            0.225
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Typical user flow"
+        },
+        {
+          "type": "paragraph",
+          "text": "Home or Areas > select an area or activity > refine the results > open a place > read its visitor note > view the map or request directions > save it to a personal collection. A guest who tries to save is prompted to sign in."
+        },
+        {
+          "type": "heading",
+          "text": "Filter behaviour"
+        },
+        {
+          "type": "paragraph",
+          "text": "Selected activities combine with AND: each result must support every chosen activity. Selected areas combine with OR. Duration limits are 30 minutes, 1 hour, 2 hours or 4 hours. Nearby search starts at 3 km and sorts by straight-line distance. Filters survive tab and detail changes, then reset on a full restart."
+        },
+        {
+          "type": "heading",
+          "text": "Community lifecycle"
+        },
+        {
+          "type": "paragraph",
+          "text": "A new story enters pending review. Admins can approve or reject it. Editing a published story returns it to pending review. An admin can remove a published story from public view. Removed stories cannot be resubmitted by the author; the author can delete their own story."
+        },
+        {
+          "type": "paragraph",
+          "text": "Favourites are protected per user by PostgreSQL RLS. Pending stories are visible to their author and admins; published stories are publicly readable. Admin content permissions do not expose another user's private favourites."
+        }
+      ],
+      "page_number": 6
+    },
+    {
+      "section": "05 / GIT RECORD",
+      "title": "Repository and commit count",
+      "subtitle": "Snapshot taken on 14 December 2026 (Europe/Istanbul).",
+      "blocks": [
+        {
+          "type": "link",
+          "text": "Repository: github.com/BahaBadem/MyApp",
+          "url": "https://github.com/BahaBadem/MyApp"
+        },
+        {
+          "type": "heading",
+          "text": "Committed history: 2 commits"
+        },
+        {
+          "type": "paragraph",
+          "text": "Count method: commits reachable from the current HEAD, including merge commits if present. Uncommitted files and working-tree edits are excluded. The local main branch and the recorded origin/main reference both point to the revision below; no live remote fetch is claimed."
+        },
+        {
+          "type": "code",
+          "text": "git rev-list --count HEAD\n# Result: 2\n\ngit rev-parse HEAD\n# 49153bfb594345f4ffbea6a8cfefac8ac641dc10"
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Date (Istanbul)",
+              "Commit",
+              "Original commit message"
+            ],
+            [
+              "1 December 2026",
+              "9c605e9",
+              "First commit"
+            ],
+            [
+              "3 December 2026",
+              "49153bf",
+              "First protype created, contents added and test"
+            ]
+          ],
+          "widths": [
+            0.24,
+            0.17,
+            0.59
+          ]
+        },
+        {
+          "type": "callout",
+          "text": "The screenshots and feature descriptions represent the current 1.0.0 working tree, which contains changes beyond the two recorded commits. The commit count is an honest snapshot of Git history, not a count of development tasks or saved edits."
+        },
+        {
+          "type": "heading",
+          "text": "Before final hand-in"
+        },
+        {
+          "type": "paragraph",
+          "text": "Commit and push the completed release source and documentation with meaningful messages. Then regenerate or update this report so its Git record matches the submitted revision. Do not create artificial historical commits to inflate the count."
+        },
+        {
+          "type": "heading",
+          "text": "Project structure"
+        },
+        {
+          "type": "code",
+          "text": "src/screens/       Main tabs and area/activity details\nsrc/components/    UI, forms, maps and modal sheets\nsrc/state/         Context, navigation and persistence\nsrc/services/      Auth, shared data, weather, location\nsrc/data/          Catalogue, sources and visit estimates\nsupabase/          Migrations, seed and RLS tests\ntests/             Automated application tests"
+        }
+      ],
+      "page_number": 7
+    },
+    {
+      "section": "06 / SCREEN GALLERY",
+      "title": "Screen coverage index",
+      "subtitle": "35 original captures of the running release, including screens and modal views.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "These are actual screenshots of the running 1.0.0 working tree, captured on 14 December 2026. They show the Expo web development preview at a phone-sized viewport; they are not native iPhone or Android screenshots."
+        },
+        {
+          "type": "paragraph",
+          "text": "All five primary tabs, area/activity details, place/story modals, authentication, collection views, information panels, filters and all three admin content editors are included. Repeated data records use the same layouts. Empty personal collections and the empty moderation queue reflect the live capture account."
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Screen group",
+              "Page"
+            ],
+            [
+              "Home and activity inspiration",
+              "9"
+            ],
+            [
+              "Areas, area detail, activities and place list",
+              "10-11"
+            ],
+            [
+              "Filters, results, discovery map and empty search",
+              "12-13"
+            ],
+            [
+              "Place detail and embedded map",
+              "14"
+            ],
+            [
+              "Community, stories, review queue and writing form",
+              "15-17"
+            ],
+            [
+              "Saved overview and all three collections",
+              "18-19"
+            ],
+            [
+              "Settings and guest access",
+              "20-21"
+            ],
+            [
+              "Sign In and Sign Up",
+              "22"
+            ],
+            [
+              "About, Privacy, Photo Credits and dark mode",
+              "23-24"
+            ],
+            [
+              "Admin home, area and place editors",
+              "25-26"
+            ]
+          ],
+          "widths": [
+            0.87,
+            0.13
+          ]
+        },
+        {
+          "type": "callout",
+          "text": "The writer create/edit modes share one form. Approve/reject buttons are conditional controls inside the story detail, rather than separate screens; the queue was empty during capture. A location prompt is an operating-system permission dialog, not an app screen. No test content was published to populate screenshots."
+        }
+      ],
+      "page_number": 8
+    },
+    {
+      "type": "gallery",
+      "section": "06 / SCREEN GALLERY",
+      "title": "Home and inspiration",
+      "subtitle": "Captured from Expo web at a 390 x 844 CSS-pixel viewport; English UI.",
+      "shots": [
+        {
+          "file": "screenshots/02-home.jpg",
+          "title": "Home",
+          "caption": "Date, Istanbul weather, a featured area and the start of the discovery feed."
+        },
+        {
+          "file": "screenshots/34-home-activities.jpg",
+          "title": "Home: activities",
+          "caption": "The same screen after scrolling, showing the activity-based discovery section."
+        }
+      ],
+      "page_number": 9
+    },
+    {
+      "type": "gallery",
+      "section": "06 / SCREEN GALLERY",
+      "title": "Areas and area detail",
+      "subtitle": "Captured from Expo web at a 390 x 844 CSS-pixel viewport; English UI.",
+      "shots": [
+        {
+          "file": "screenshots/04-areas.jpg",
+          "title": "Areas",
+          "caption": "Search and browse the eight Istanbul areas. List and Map are alternate discovery views."
+        },
+        {
+          "file": "screenshots/05-area-detail.jpg",
+          "title": "Area detail",
+          "caption": "A district cover, description and category sections lead to place-specific suggestions."
+        }
+      ],
+      "page_number": 10
+    },
+    {
+      "type": "gallery",
+      "section": "06 / SCREEN GALLERY",
+      "title": "Activities and place discovery",
+      "subtitle": "Captured from Expo web at a 390 x 844 CSS-pixel viewport; English UI.",
+      "shots": [
+        {
+          "file": "screenshots/10-activity-detail.jpg",
+          "title": "Activity detail",
+          "caption": "Places across different areas that support the selected activity."
+        },
+        {
+          "file": "screenshots/11-discovery-list.jpg",
+          "title": "Place list",
+          "caption": "Place-name search, Filter, Nearby Places and a deduplicated catalogue list."
+        }
+      ],
+      "page_number": 11
+    },
+    {
+      "type": "gallery",
+      "section": "06 / SCREEN GALLERY",
+      "title": "Filters and matching results",
+      "subtitle": "Captured from Expo web at a 390 x 844 CSS-pixel viewport; English UI.",
+      "shots": [
+        {
+          "file": "screenshots/12-filters.jpg",
+          "title": "Filter panel",
+          "caption": "Select activities, areas and a maximum visit duration; apply or clear the draft."
+        },
+        {
+          "file": "screenshots/13-filtered-results.jpg",
+          "title": "Filtered results",
+          "caption": "Scenic Views + Photography + Üsküdar + up to 1 hour returns two places."
+        }
+      ],
+      "page_number": 12
+    },
+    {
+      "type": "gallery",
+      "section": "06 / SCREEN GALLERY",
+      "title": "Map and empty search",
+      "subtitle": "Captured from Expo web at a 390 x 844 CSS-pixel viewport; English UI.",
+      "shots": [
+        {
+          "file": "screenshots/14-discovery-map.jpg",
+          "title": "Discovery map",
+          "caption": "The same matching places shown as selectable markers, with map attribution."
+        },
+        {
+          "file": "screenshots/15-empty-search.jpg",
+          "title": "No matching places",
+          "caption": "A clear empty result explains how to broaden or remove the active filters."
+        }
+      ],
+      "page_number": 13
+    },
+    {
+      "type": "gallery",
+      "section": "06 / SCREEN GALLERY",
+      "title": "Place information and directions",
+      "subtitle": "Captured from Expo web at a 390 x 844 CSS-pixel viewport; English UI.",
+      "shots": [
+        {
+          "file": "screenshots/07-place-detail.jpg",
+          "title": "Place detail",
+          "caption": "Photo, activity tags and visit suggestions. More research notes are available below."
+        },
+        {
+          "file": "screenshots/09-place-map.jpg",
+          "title": "Place detail: map",
+          "caption": "Scrolled to the source, estimated duration, map, directions and save action."
+        }
+      ],
+      "page_number": 14
+    },
+    {
+      "type": "gallery",
+      "section": "06 / SCREEN GALLERY",
+      "title": "Community and story reading",
+      "subtitle": "Captured from Expo web at a 390 x 844 CSS-pixel viewport; English UI.",
+      "shots": [
+        {
+          "file": "screenshots/16-community.jpg",
+          "title": "Community",
+          "caption": "Published stories from the shared backend, with personal and admin views."
+        },
+        {
+          "file": "screenshots/17-story-detail.jpg",
+          "title": "Story detail",
+          "caption": "A published article with author, reading time and content. Admin withdrawal appears further below."
+        }
+      ],
+      "page_number": 15
+    },
+    {
+      "type": "gallery",
+      "section": "06 / SCREEN GALLERY",
+      "title": "Personal writing and moderation",
+      "subtitle": "Captured from Expo web at a 390 x 844 CSS-pixel viewport; English UI.",
+      "shots": [
+        {
+          "file": "screenshots/18-my-stories.jpg",
+          "title": "My Stories",
+          "caption": "The current account has no stories. The screen provides a writing action."
+        },
+        {
+          "file": "screenshots/19-admin-publication-requests.jpg",
+          "title": "Publication Requests",
+          "caption": "Admin review queue. It contained zero pending requests when captured."
+        }
+      ],
+      "page_number": 16
+    },
+    {
+      "type": "gallery",
+      "section": "06 / SCREEN GALLERY",
+      "title": "Story creation",
+      "subtitle": "Captured from Expo web at a 390 x 844 CSS-pixel viewport; English UI.",
+      "shots": [
+        {
+          "file": "screenshots/20-story-form.jpg",
+          "title": "Story form",
+          "caption": "Title and body inputs. The same form component supports editing an owned story."
+        },
+        {
+          "file": "screenshots/35-story-form-tags.jpg",
+          "title": "Story form: tags and review",
+          "caption": "Related areas and activities plus Submit For Review. No post was submitted for these captures."
+        }
+      ],
+      "page_number": 17
+    },
+    {
+      "type": "gallery",
+      "section": "06 / SCREEN GALLERY",
+      "title": "Saved overview and stories",
+      "subtitle": "Captured from Expo web at a 390 x 844 CSS-pixel viewport; English UI.",
+      "shots": [
+        {
+          "file": "screenshots/21-saved-overview.jpg",
+          "title": "Saved",
+          "caption": "Account-specific collections for stories, activities and places."
+        },
+        {
+          "file": "screenshots/22-saved-stories.jpg",
+          "title": "Saved Stories",
+          "caption": "The collection is empty for the captured account and explains how to add a bookmark."
+        }
+      ],
+      "page_number": 18
+    },
+    {
+      "type": "gallery",
+      "section": "06 / SCREEN GALLERY",
+      "title": "Saved activities and places",
+      "subtitle": "Captured from Expo web at a 390 x 844 CSS-pixel viewport; English UI.",
+      "shots": [
+        {
+          "file": "screenshots/23-saved-activities.jpg",
+          "title": "Saved Activities",
+          "caption": "Activity collection with a guided empty state."
+        },
+        {
+          "file": "screenshots/24-saved-places.jpg",
+          "title": "Saved Places",
+          "caption": "Place collection with the same consistent navigation and empty-state design."
+        }
+      ],
+      "page_number": 19
+    },
+    {
+      "type": "gallery",
+      "section": "06 / SCREEN GALLERY",
+      "title": "Settings and app information",
+      "subtitle": "Captured from Expo web at a 390 x 844 CSS-pixel viewport; English UI.",
+      "shots": [
+        {
+          "file": "screenshots/01-settings.jpg",
+          "title": "Settings",
+          "caption": "Signed-in admin profile, appearance, language controls and the release version."
+        },
+        {
+          "file": "screenshots/29-settings-information.jpg",
+          "title": "Settings: information",
+          "caption": "Scrolled to About, Privacy and Photo Credits. Version 1.0.0 is visible."
+        }
+      ],
+      "page_number": 20
+    },
+    {
+      "type": "gallery",
+      "section": "06 / SCREEN GALLERY",
+      "title": "Guest access",
+      "subtitle": "Captured from Expo web at a 390 x 844 CSS-pixel viewport; English UI.",
+      "shots": [
+        {
+          "file": "screenshots/30-guest-settings.jpg",
+          "title": "Guest settings",
+          "caption": "Visitors can change language and theme without an account."
+        },
+        {
+          "file": "screenshots/31-guest-saved.jpg",
+          "title": "Guest saved view",
+          "caption": "A sign-in prompt explains how to create personal collections."
+        }
+      ],
+      "page_number": 21
+    },
+    {
+      "type": "gallery",
+      "section": "06 / SCREEN GALLERY",
+      "title": "Authentication",
+      "subtitle": "Captured from Expo web at a 390 x 844 CSS-pixel viewport; English UI.",
+      "shots": [
+        {
+          "file": "screenshots/32-sign-in.jpg",
+          "title": "Sign In",
+          "caption": "Email/password authentication with an option to switch to registration."
+        },
+        {
+          "file": "screenshots/33-sign-up.jpg",
+          "title": "Sign Up",
+          "caption": "Display name, email and password fields. No credentials or new accounts were submitted."
+        }
+      ],
+      "page_number": 22
+    },
+    {
+      "type": "gallery",
+      "section": "06 / SCREEN GALLERY",
+      "title": "About and privacy",
+      "subtitle": "Captured from Expo web at a 390 x 844 CSS-pixel viewport; English UI.",
+      "shots": [
+        {
+          "file": "screenshots/25-about.jpg",
+          "title": "About Gezgin",
+          "caption": "A concise description of the release and the main discovery functions."
+        },
+        {
+          "file": "screenshots/26-privacy.jpg",
+          "title": "My Data & Privacy",
+          "caption": "Explains storage, public/private content, session data and one-time location use."
+        }
+      ],
+      "page_number": 23
+    },
+    {
+      "type": "gallery",
+      "section": "06 / SCREEN GALLERY",
+      "title": "Credits and appearance",
+      "subtitle": "Captured from Expo web at a 390 x 844 CSS-pixel viewport; English UI.",
+      "shots": [
+        {
+          "file": "screenshots/27-photo-credits.jpg",
+          "title": "Photo Credits",
+          "caption": "Photographer names, sources and licences for the images used in the app."
+        },
+        {
+          "file": "screenshots/28-dark-mode.jpg",
+          "title": "Dark mode",
+          "caption": "The same settings screen rendered with the persistent dark theme."
+        }
+      ],
+      "page_number": 24
+    },
+    {
+      "type": "gallery",
+      "section": "06 / SCREEN GALLERY",
+      "title": "Admin content editors",
+      "subtitle": "Captured from Expo web at a 390 x 844 CSS-pixel viewport; English UI.",
+      "shots": [
+        {
+          "file": "screenshots/03-admin-home-editor.jpg",
+          "title": "Home content editor",
+          "caption": "Bilingual headlines and featured content. Additional fields continue below."
+        },
+        {
+          "file": "screenshots/06-admin-area-editor.jpg",
+          "title": "Area content editor",
+          "caption": "Area name, image URL and bilingual summaries/descriptions with Save Changes."
+        }
+      ],
+      "page_number": 25
+    },
+    {
+      "type": "gallery",
+      "section": "06 / SCREEN GALLERY",
+      "title": "Admin place editor",
+      "subtitle": "Captured from Expo web at a 390 x 844 CSS-pixel viewport; English UI.",
+      "shots": [
+        {
+          "file": "screenshots/08-admin-place-editor.jpg",
+          "title": "Place content editor",
+          "caption": "Place name, cover, bilingual content and coordinates. The form continues to Save Changes."
+        }
+      ],
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Protected editing"
+        },
+        {
+          "type": "paragraph",
+          "text": "This modal is available to admins from a place detail. The form edits the real shared catalogue through Supabase."
+        },
+        {
+          "type": "heading",
+          "text": "Editable fields"
+        },
+        {
+          "type": "bullet",
+          "text": "Name and cover image URL."
+        },
+        {
+          "type": "bullet",
+          "text": "Description and visitor note in Turkish and English."
+        },
+        {
+          "type": "bullet",
+          "text": "Latitude and longitude."
+        },
+        {
+          "type": "heading",
+          "text": "Save behaviour"
+        },
+        {
+          "type": "paragraph",
+          "text": "Save Changes validates the form and sends the update through the shared data service. PostgreSQL RLS checks admin permission. No catalogue changes were saved during documentation capture."
+        },
+        {
+          "type": "paragraph",
+          "text": "Coordinates are presented as approximate area locations, rather than verified entrance points."
+        }
+      ],
+      "page_number": 26
+    },
+    {
+      "section": "07 / VERIFICATION",
+      "title": "Validation and release limits",
+      "subtitle": "Evidence is labelled by date and test surface.",
+      "blocks": [
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Check",
+              "Evidence",
+              "Scope"
+            ],
+            [
+              "Application tests",
+              "14 December: 58 / 58 passed",
+              "npm test; services are mocked in these tests."
+            ],
+            [
+              "TypeScript",
+              "14 December: passed",
+              "npm run typecheck (tsc --noEmit)."
+            ],
+            [
+              "Catalogue seed / RLS",
+              "13 December: recorded pass",
+              "Repeatable seed and local PGlite PostgreSQL/RLS checks; Auth is represented locally."
+            ],
+            [
+              "Platform bundles",
+              "13 December: recorded pass",
+              "Web, iOS and Android exports; these are JavaScript/Hermes outputs."
+            ],
+            [
+              "Live Supabase",
+              "6-7 December: recorded pass",
+              "Real accounts, ownership, favourites and admin publishing lifecycle."
+            ],
+            [
+              "iPhone / Expo Go",
+              "13 December: recorded acceptance",
+              "Forms, persistence and network recovery; earlier map, nearby and directions checks."
+            ],
+            [
+              "Android hardware",
+              "Not tested",
+              "Excluded from physical-device acceptance by the project owner."
+            ]
+          ],
+          "widths": [
+            0.25,
+            0.31,
+            0.44
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Re-run the local checks"
+        },
+        {
+          "type": "code",
+          "text": "npm test\nnpm run typecheck\nnpm run db:prepare\nnpm run test:db:local\nnpx expo export --platform all"
+        },
+        {
+          "type": "heading",
+          "text": "Limits of version 1.0.0"
+        },
+        {
+          "type": "paragraph",
+          "text": "Only Istanbul is included. Coordinates are approximate; visit durations are estimates excluding transport, queues and breaks. Five area/category combinations display an honest research gap. Some photos show a surrounding area and are labelled accordingly."
+        },
+        {
+          "type": "paragraph",
+          "text": "The app requires internet for maps, photos, weather and shared content. Full offline mode, automatic route planning, a budget filter, social comments/likes/follows and store distribution are outside this release. No APK or TestFlight build is provided by this PDF; the intended course demo uses Expo Go."
+        }
+      ],
+      "page_number": 27
+    },
+    {
+      "section": "08 / SOURCES & ATTRIBUTION",
+      "title": "Photo credits",
+      "subtitle": "Original authors and licences for images visible in the screen gallery.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Photos visible in the gallery remain credited to their original creators. The app crops photos to fit cards and covers; this report scales the original UI screenshots. Source and licence links for the visible photographs are listed below."
+        },
+        {
+          "type": "paragraph",
+          "text": "Kadıköy cover / story cover - Matti Blume",
+          "size": 10
+        },
+        {
+          "type": "link",
+          "text": "Wikimedia Commons source",
+          "url": "https://commons.wikimedia.org/wiki/File:Kadikoey%2C_Istanbul_%28P1100156%29.jpg"
+        },
+        {
+          "type": "link",
+          "text": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+        },
+        {
+          "type": "paragraph",
+          "text": "Üsküdar cover - YG01",
+          "size": 10
+        },
+        {
+          "type": "link",
+          "text": "Wikimedia Commons source",
+          "url": "https://commons.wikimedia.org/wiki/File:View_of_%C3%9Csk%C3%BCdar_and_Maiden%27s_Tower_from_the_ferry.IMG_1756.jpg"
+        },
+        {
+          "type": "link",
+          "text": "CC BY 4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        {
+          "type": "paragraph",
+          "text": "Yoğurtçu Parkı - Mister No",
+          "size": 10
+        },
+        {
+          "type": "link",
+          "text": "Wikimedia Commons source",
+          "url": "https://commons.wikimedia.org/wiki/File:Yo%C4%9Furt%C3%A7u_Park%C4%B1_-_panoramio.jpg"
+        },
+        {
+          "type": "link",
+          "text": "CC BY 3.0",
+          "url": "https://creativecommons.org/licenses/by/3.0/"
+        },
+        {
+          "type": "paragraph",
+          "text": "Caddebostan Sahili - Zach1055",
+          "size": 10
+        },
+        {
+          "type": "link",
+          "text": "Wikimedia Commons source",
+          "url": "https://commons.wikimedia.org/wiki/File:Caddebostan_Plaj%C4%B1_Y%C3%BCr%C3%BCy%C3%BC%C5%9F_Yolu_11-2026.jpg"
+        },
+        {
+          "type": "link",
+          "text": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+        },
+        {
+          "type": "paragraph",
+          "text": "Özgürlük Parkı - Raicem",
+          "size": 10
+        },
+        {
+          "type": "link",
+          "text": "Wikimedia Commons source",
+          "url": "https://commons.wikimedia.org/wiki/File:%C3%96zg%C3%BCrl%C3%BCk_Park%C4%B1_in_Kad%C4%B1k%C3%B6y_%C4%B0stanbul.jpg"
+        },
+        {
+          "type": "link",
+          "text": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+        },
+        {
+          "type": "paragraph",
+          "text": "Moda Sahili / Moda İskelesi - Kadı",
+          "size": 10
+        },
+        {
+          "type": "link",
+          "text": "Wikimedia Commons source",
+          "url": "https://commons.wikimedia.org/wiki/File:Moda_Pier_in_April_2026_02.jpg"
+        },
+        {
+          "type": "link",
+          "text": "CC BY 4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        {
+          "type": "paragraph",
+          "text": "Salacak Sahili - Ail Subway",
+          "size": 10
+        },
+        {
+          "type": "link",
+          "text": "Wikimedia Commons source",
+          "url": "https://commons.wikimedia.org/wiki/File:Salacak.jpg"
+        },
+        {
+          "type": "link",
+          "text": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+        },
+        {
+          "type": "paragraph",
+          "text": "Büyük Çamlıca Tepesi - Sezenkerem",
+          "size": 10
+        },
+        {
+          "type": "link",
+          "text": "Wikimedia Commons source",
+          "url": "https://commons.wikimedia.org/wiki/File:B%C3%BCy%C3%BCk_%C3%87aml%C4%B1ca_Tepesi.jpg"
+        },
+        {
+          "type": "link",
+          "text": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+        }
+      ],
+      "page_number": 28
+    },
+    {
+      "section": "08 / SOURCES & ATTRIBUTION",
+      "title": "References and guideline coverage",
+      "subtitle": "Documentation reflects inspected project files and the provided course guideline.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Primary project sources"
+        },
+        {
+          "type": "paragraph",
+          "text": "Course guideline: mobile_final_project_EN.md, uploaded by the student. The six required PDF items are mapped below."
+        },
+        {
+          "type": "paragraph",
+          "text": "Release sources: README.md, package.json, app.json, src/GezginApp.tsx, src/screens/, src/components/, src/services/, src/state/ and the Supabase migrations/seed. Versions and features were read from these files."
+        },
+        {
+          "type": "paragraph",
+          "text": "Supporting records: docs/SUPABASE_SETUP.md, docs/RELEASE_ACCEPTANCE.md, docs/T14_ACCEPTANCE.md, docs/INTEGRATION_ACCEPTANCE.md, docs/CONTENT_SOURCES.md and docs/ASSET_CREDITS.md. Earlier test evidence is attributed to these records rather than presented as a fresh test."
+        },
+        {
+          "type": "link",
+          "text": "Source repository: github.com/BahaBadem/MyApp",
+          "url": "https://github.com/BahaBadem/MyApp"
+        },
+        {
+          "type": "heading",
+          "text": "Map, weather and icon attribution"
+        },
+        {
+          "type": "link",
+          "text": "Map data: OpenStreetMap contributors (copyright and licence)",
+          "url": "https://www.openstreetmap.org/copyright"
+        },
+        {
+          "type": "link",
+          "text": "Web map interface: Leaflet",
+          "url": "https://leafletjs.com/"
+        },
+        {
+          "type": "link",
+          "text": "Weather service: Open-Meteo",
+          "url": "https://open-meteo.com/"
+        },
+        {
+          "type": "paragraph",
+          "text": "Material Symbols is bundled with its licence at assets/licenses/MaterialSymbols-LICENSE.txt. The complete photo register and place-content references are retained in the project and the app."
+        },
+        {
+          "type": "heading",
+          "text": "Required PDF contents"
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Guideline requirement",
+              "Location in this report"
+            ],
+            [
+              "Project name and short description",
+              "Pages 1-2"
+            ],
+            [
+              "Tech stack used",
+              "Page 3"
+            ],
+            [
+              "Setup & run instructions",
+              "Pages 4-5"
+            ],
+            [
+              "Key features",
+              "Pages 2 and 6"
+            ],
+            [
+              "Screenshots of every screen",
+              "Screen index and gallery, pages 8-26"
+            ],
+            [
+              "Commit count",
+              "Page 7"
+            ]
+          ],
+          "widths": [
+            0.53,
+            0.47
+          ]
+        }
+      ],
+      "page_number": 29
+    }
+  ]
+}

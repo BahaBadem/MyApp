@@ -3,14 +3,13 @@ import { Pressable, Text, View } from "react-native";
 import { Card, Photo } from "./ui";
 import { Icon } from "./Icon";
 import {
-  categories,
-  districts,
   type Article,
   type Place,
 } from "../data/catalog";
 import { useGezgin } from "../state/GezginContext";
 import { serif } from "../theme";
 import { titleCase } from "../utils/text";
+import { formatVisitMinutes } from "../data/visitEstimates";
 
 export function Author({ article }: { article: Article }) {
   const { colors: c, t } = useGezgin();
@@ -48,6 +47,8 @@ export function ArticleCard({
   compact?: boolean;
 }) {
   const {
+    categories,
+    districts,
     colors: c,
     language: lang,
     t,
@@ -119,7 +120,7 @@ export function ArticleCard({
         <View style={{ flex: 1 }}>
           <Author article={article} />
         </View>
-        <Pressable
+        {(!article.status || article.status === "published") && <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${saved ? t.unsave : t.save}: ${
             article.title[lang]
@@ -133,7 +134,7 @@ export function ArticleCard({
             color={saved ? c.primary : c.muted}
             size={21}
           />
-        </Pressable>
+        </Pressable>}
       </View>
     </Card>
   );
@@ -141,11 +142,15 @@ export function ArticleCard({
 export function PlaceRow({
   place,
   categoryId,
+  distance,
 }: {
   place: Place;
   categoryId?: string;
+  distance?: number | null;
 }) {
   const {
+    categories,
+    districts,
     colors: c,
     language: lang,
     t,
@@ -187,6 +192,10 @@ export function PlaceRow({
           <Text style={{ color: c.muted, fontSize: 11 }}>
             {districts.find((d) => d.id === place.districtId)?.name}
           </Text>
+          {(place.estimatedVisitMinutes != null || distance != null) && <Text style={{ color: c.muted, fontSize: 10, lineHeight: 17 }}>
+            {[place.estimatedVisitMinutes != null ? `${lang === "tr" ? "Tahmini" : "Est."} ${formatVisitMinutes(place.estimatedVisitMinutes, lang)}` : null,
+              distance != null ? `${distance.toLocaleString(lang === "tr" ? "tr-TR" : "en-GB", { maximumFractionDigits: 1 })} km` : null].filter(Boolean).join(" · ")}
+          </Text>}
           <Text style={{ color: c.sage, fontSize: 10 }}>
             {titleCase(
               categories.find(

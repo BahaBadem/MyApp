@@ -1,6 +1,8 @@
 import type { IconName } from "../components/Icon";
 import { photoSources } from "./photoSources";
 import { researchedPlaces, type ResearchedPlace } from "./researchedContent";
+import { visitEstimates } from "./visitEstimates";
+import { resolvePlacePhoto, type PhotoCredit } from "./placePhotos";
 export {
   contentSources,
   districtCategoryNotes,
@@ -24,9 +26,12 @@ export type District = {
   image: string;
   color: string;
 };
-export type Place = ResearchedPlace & { image: string };
+export type Place = ResearchedPlace & { image: string; estimatedVisitMinutes?: number | null;
+  photoKind?: "place" | "area" | "custom"; photoCredit?: PhotoCredit | null };
 export type Article = {
   id: string;
+  authorId?: string | null;
+  status?: "pending" | "published" | "rejected" | "removed";
   title: Localized;
   excerpt: Localized;
   body: Localized;
@@ -234,8 +239,9 @@ export const districts: District[] = [
   },
 ];
 
-export const places: Place[] = researchedPlaces.map((place) => ({
+export const places: Place[] = researchedPlaces.map((place) => resolvePlacePhoto({
   ...place,
+  estimatedVisitMinutes: visitEstimates[place.id] ?? null,
   image: districts.find((district) => district.id === place.districtId)!.image,
 }));
 

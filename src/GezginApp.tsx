@@ -13,7 +13,7 @@ import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { GezginProvider, useGezgin, type Tab } from "./state/GezginContext";
 import { Icon, type IconName } from "./components/Icon";
-import { RoundButton } from "./components/ui";
+import { Button, RoundButton } from "./components/ui";
 import Sheets from "./components/Sheets";
 import HomeScreen from "./screens/HomeScreen";
 import DistrictsScreen, {
@@ -48,6 +48,7 @@ function AppShell() {
     collection,
     setCollection,
     toast,
+    configured, networkError, loading, catalogReady, refreshData,
   } = useGezgin();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -180,7 +181,11 @@ function AppShell() {
           alignSelf: "center",
         }}
       >
-        {detail?.type === "district" ? (
+        {(!configured || networkError) && <View style={{ padding: 16, borderRadius: 15, backgroundColor: c.primarySoft, marginBottom: 20, gap: 10 }}>
+          <Text accessibilityLiveRegion="polite" style={{ color: c.text, fontSize: 12, lineHeight: 21 }}>{!configured ? t.previewNotice : t.connectionError}</Text>
+          {configured && <Button disabled={loading} title={loading ? t.loadingData : t.refresh} onPress={() => void refreshData()} secondary />}
+        </View>}
+        {!catalogReady ? <View style={{ padding: 30, alignItems: "center", gap: 15 }}>{(!networkError || loading) && <ActivityIndicator color={c.primary} />}<Text style={{ color: c.muted }}>{networkError ? t.connectionError : t.loadingData}</Text></View> : detail?.type === "district" ? (
           <DistrictDetail id={detail.id} />
         ) : detail?.type === "category" ? (
           <CategoryDetail id={detail.id} />
@@ -231,7 +236,7 @@ function AppShell() {
 }
 
 function BottomNav() {
-  const { colors: c, t, tab, navigate, state } = useGezgin();
+  const { colors: c, t, tab, navigate, state, profile } = useGezgin();
   const insets = useSafeAreaInsets();
   const savedCount = Object.values(state.saved).reduce(
     (total, ids) => total + ids.length,
@@ -308,7 +313,7 @@ function BottomNav() {
                   color={tab === item.id ? c.primary : c.muted}
                   size={23}
                 />
-                {item.id === "saved" && !!state.demoName && savedCount > 0 && (
+                {item.id === "saved" && !!profile && savedCount > 0 && (
                   <View
                     style={{
                       position: "absolute",

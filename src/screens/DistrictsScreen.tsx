@@ -6,16 +6,11 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import {
-  categories,
-  districts,
-  places,
-  districtCategoryNotes,
-} from "../data/catalog";
 import { useGezgin } from "../state/GezginContext";
 import { Icon } from "../components/Icon";
 import {
   BackRow,
+  Button,
   Card,
   Empty,
   Heading,
@@ -26,9 +21,11 @@ import {
 import { PlaceRow } from "../components/content";
 import { serif } from "../theme";
 import { titleCase } from "../utils/text";
+import PlaceDiscovery, { DiscoveryModes } from "../components/PlaceDiscovery";
+import { emptyPlaceFilters } from "../utils/placeFilters";
 
 export default function DistrictsScreen() {
-  const { colors: c, language: lang, t, setDetail } = useGezgin();
+  const { colors: c, language: lang, t, setDetail, districts, places, categories, discoveryView } = useGezgin();
   const { width } = useWindowDimensions();
   const [search, setSearch] = useState("");
   const values = districts.filter((d) =>
@@ -39,9 +36,11 @@ export default function DistrictsScreen() {
   return (
     <>
       <Label color={c.sage} style={{ marginBottom: 13 }}>
-        İstanbul · 8 {lang === "tr" ? "Bölge" : "Areas"}
+        İstanbul · {districts.length} {lang === "tr" ? "Bölge" : "Areas"}
       </Label>
       <Heading title={t.districtTitle} subtitle={t.districtSubtitle} />
+      <DiscoveryModes />
+      {discoveryView === "areas" ? <>
       <View
         style={{
           flexDirection: "row",
@@ -124,6 +123,7 @@ export default function DistrictsScreen() {
       {values.length === 0 && (
         <Empty title={t.noResults} hint={t.noResultsHint} icon="search" />
       )}
+      </> : <PlaceDiscovery />}
     </>
   );
 }
@@ -131,8 +131,9 @@ export default function DistrictsScreen() {
 export function DistrictDetail({ id }: { id: string }) {
   const { colors: c, language: lang, t, setDetail } = useGezgin();
   const { width } = useWindowDimensions();
+  const { districts, categories, places, districtCategoryNotes, isAdmin, setSheet, navigate, setPlaceFilters, setDiscoveryView } = useGezgin();
   const district = districts.find((d) => d.id === id);
-  if (!district) return null;
+  if (!district) return <><BackRow label={t.districts} onPress={() => setDetail(null)} /><Empty title={lang === "tr" ? "Bölge Artık Görünmüyor" : "Area Unavailable"} hint={lang === "tr" ? "İçerik güncellenmiş olabilir. Bölge listesine dönerek keşfe devam edebilirsin." : "The content may have changed. Return to the area list to keep exploring."} icon="districts" /></>;
   return (
     <>
       <BackRow label={t.districts} onPress={() => setDetail(null)} />
@@ -165,6 +166,11 @@ export function DistrictDetail({ id }: { id: string }) {
       >
         {district.description[lang]}
       </Text>
+      {isAdmin && <Button title={t.editContent} secondary icon="edit" onPress={() => setSheet({ type: "editContent", target: "district", id })} />}
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, marginVertical: 18 }}>
+        <Button title={lang === "tr" ? "Bu Bölgede Filtrele" : "Filter This Area"} icon="filter" secondary onPress={() => { setPlaceFilters({ ...emptyPlaceFilters(), districtIds: [id] }); setDiscoveryView("list"); navigate("districts"); }} />
+        <Button title={lang === "tr" ? "Haritada Gör" : "Show On Map"} icon="pin" secondary onPress={() => { setPlaceFilters({ ...emptyPlaceFilters(), districtIds: [id] }); setDiscoveryView("map"); navigate("districts"); }} />
+      </View>
       <Heading title={t.allCategories} small />
       <View style={{ gap: 24 }}>
         {categories.map((cat) => {
@@ -248,8 +254,9 @@ export function CategoryDetail({ id }: { id: string }) {
     toggleSave,
     setDetail,
   } = useGezgin();
+  const { categories, places, navigate, setPlaceFilters, setDiscoveryView } = useGezgin();
   const category = categories.find((a) => a.id === id);
-  if (!category) return null;
+  if (!category) return <><BackRow label={t.activities} onPress={() => setDetail(null)} /><Empty title={lang === "tr" ? "Aktivite Artık Görünmüyor" : "Activity Unavailable"} hint={lang === "tr" ? "Başka bir aktivite seçerek keşfe devam edebilirsin." : "Choose another activity to keep exploring."} icon="compass" /></>;
   const saved = state.saved.activities.includes(id);
   return (
     <>
@@ -282,6 +289,10 @@ export function CategoryDetail({ id }: { id: string }) {
         />
       </View>
       <Heading title={category.label[lang]} subtitle={t.categorySubtitle} />
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 18 }}>
+        <Button title={lang === "tr" ? "Sonuçları Filtrele" : "Filter Results"} icon="filter" secondary onPress={() => { setPlaceFilters({ ...emptyPlaceFilters(), categoryIds: [id] }); setDiscoveryView("list"); navigate("districts"); }} />
+        <Button title={lang === "tr" ? "Haritada Gör" : "Show On Map"} icon="pin" secondary onPress={() => { setPlaceFilters({ ...emptyPlaceFilters(), categoryIds: [id] }); setDiscoveryView("map"); navigate("districts"); }} />
+      </View>
       <View style={{ gap: 11 }}>
         {places
           .filter((p) => p.categoryIds.includes(id))

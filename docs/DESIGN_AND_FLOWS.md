@@ -16,7 +16,7 @@ Bu belge, eski plandaki ilk gün kapsamının çıktısıdır. Kullanıcının i
 | İçerik sahibi | Başlangıç yerleri admin tarafından yönetilecek. Topluluk yazıları kullanıcı katkısıdır. |
 | Dil | Arayüz ve başlangıç yerleri Türkçe/İngilizce. Kullanıcı yazısı yazıldığı dilde kalır. |
 | Misafir | Bölgeleri, yerleri ve topluluk yazılarını okuyabilir. Kaydetme ve yazma için giriş gerekir. |
-| Mevcut giriş | Cihazda saklanan demo profili. Gerçek üyelik ve kullanıcılar arası veri ayrımı sonraki görevlerdir. |
+| Mevcut giriş | E-posta/parola ile Supabase hesabı; gerçek hesap, favori ve admin kabulü tamamlandı. |
 
 Yemek önerileri ilk fikirde yer almıştır; kesinleştirilen dokuz kategori arasında ayrı bir yemek kategorisi bulunmaz. Kategori listesi genişletilecekse ayrıca kararlaştırılır.
 
@@ -47,32 +47,33 @@ Alt menüde sekme değişimi, o sekmenin ana görünümüne döner. Bölge/kateg
 | Ekran | Üstten alta düzen | Eylem ve beklenen sonuç |
 | --- | --- | --- |
 | Ana Sayfa | İstanbul tarih/saat/hava durumu; önerilen bölge; önerilen aktivite; dokuz kategori kartı; blog önerileri. | Bölge kartı bölge detayını, kategori kartı semtler arası o aktivitenin yerlerini açar. |
-| Bölgeler | Şehir ve bölge sayısı; başlık; arama; sekiz bölge kartı. | Türkçe karakterleri destekleyen arama ve karttan bölge detayı. |
+| Bölgeler | Şehir/bölge sayısı; Bölgeler / Liste / Harita; bölge araması veya yer araması/filtreler. | Bölge kartları korunur; Liste ve Harita aynı filtrelenmiş yerleri gösterir. |
 | Bölge Detayı | Geri; bölge kapağı ve açıklaması; dokuz kategori, her başlığın altında yer kartları. | Tek bir kategori seçmek gerekmeden tüm bölümler kaydırılarak görülebilir. |
-| Kategori Detayı | Geri; kategori ikonu; aktiviteyi kaydet; tüm bölgelerden eşleşen yerler. | Aynı hobinin hangi bölgelerde yapılabileceğini gösterir. Gelişmiş filtre henüz yoktur. |
-| Yer Detayı | Bölge kapağı; ad/açıklama; etiketler; kategoriye göre aktiviteler; ziyaret notu; kaynak/tarih; haritada aç/kaydet. | Dış haritaya geçer veya kaydeder. Konum yaklaşık, fotoğraf bölge kapağı olarak açıklanır. |
+| Kategori Detayı | Geri; kategori ikonu; aktiviteyi kaydet; sonuçları filtrele/haritada gör; tüm bölgelerden eşleşen yerler. | Kategori seçili olarak keşfe geçer. Bölge detayından da bölge seçili filtre/harita açılır. |
+| Yer Detayı | Bölge kapağı; ad/açıklama; etiketler; aktiviteler; ziyaret notu; kaynak/tarih; tahmini süre; uygulama içi harita; yol tarifi/kaydet. | Yerel/web harita önizlemesi; dış haritada aynı koordinata yol tarifi. Yaklaşık konum ve tahmin niteliği açıklanır. |
 | Topluluk | Başlık; blog kartları; alt bölümde oluşturma eylemi. | Kart yazıyı açar; oluşturma misafiri girişe yönlendirir. |
-| Yazı Detayı | Kapak; başlık; yazar/okuma süresi; yazı; etiketler; kaydet. | Demo yazarı kendi cihazdaki yazısını düzenleyebilir/silebilir. Silmeden önce uygulama onayı vardır. |
+| Yazı Detayı | Kapak; başlık; yazar/okuma süresi; yazı; etiketler; kaydet. | Yazar kendi yazısını düzenleyebilir/silebilir. Düzenleme yeniden onay gerektirir; admin onay/ret/yayından kaldırma yapar. |
 | Yazı Formu | Başlık; metin; ilgili bölgeler/aktiviteler; paylaş. | Başlık en az 5, metin en az 30 karakter; en az bir bölge veya kategori gerekir. |
-| Giriş | Demo açıklaması; görünen ad; devam et. | En az iki karakterli demo adıyla bekleyen kaydetme/yazma işlemi sürer. Parola toplanmaz. |
+| Giriş | E-posta/parola; kayıt için görünen ad. | Supabase Auth ile giriş yapılır; kayıt doğrulama gerektirebilir. Bağlantı yoksa örnek kullanım açıklanır. |
 | Kaydedilenler | Bloglar; aktiviteler; mekânlar için üç koleksiyon kartı. | Koleksiyon kendi kayıt listesini açar; boşsa yönlendirici açıklama gösterilir. |
 | Ayarlar | Profil/giriş; koyu mod; TR/EN; sürüm; hakkında; gizlilik; görsel kaynakları. | Dil/tema anında uygulanır ve cihazda saklanır. |
-| Filtre Taslağı | Bölgelerden erişilecek filtre paneli; hobi ve bütçe alanları; uygula/temizle; semt bilgisiyle sonuçlar. | Taslak düzeyindedir. Seçenekler, bütçe biçimi, bilinmeyen fiyat ve çoklu seçim kuralları filtre görevinde kullanıcıya sorulacaktır. |
+| Filtre Paneli | Çoklu aktivite; çoklu bölge; süre üst sınırı; sonuç sayısı; uygula/temizle/kapat. | Aktiviteler VE, bölgeler VEYA; kapatmak taslağı uygulamaz. Bütçe kullanıcı kararıyla ertelendi. |
+| Yakınımdaki Yerler | İstek üzerine konum; 1/3/5/10 km; başlangıç 3 km; kapat/konumu yenile. | Kuş uçuşu mesafe ve en yakından sıralama; konum bellekte tutulur, arka plan takibi yapılmaz. |
 
-Filtre paneli taslağı: **Bölgeler → Filtrele → Hobi / Bütçe → Uygula → Eşleşen Yerler → Yer Detayı**. Panel ve sonuç ekranı uygulanmış özellik olarak sunulmaz. İlk günün akış taslağı tamamlanmıştır; filtre geliştirmenin tamamlanması ayrı bir görevdir.
+**13 Aralık akışı:** Bölgeler → Liste veya Harita → Filtrele → Aktivite / Bölge / Süre → Sonuçları Göster → Yer Detayı. Yer adı araması anında uygulanır. Seçimler Liste/Harita ve sekmeler arasında korunur; uygulama yeniden açılınca sıfırlanır. Konum isteğe bağlıdır; reddedilmesi diğer filtreleri engellemez. Ayrıntılı kurallar ve testler [FILTERS_AND_MAPS.md](FILTERS_AND_MAPS.md) içindedir.
 
 ## Temel Kullanıcı Akışları
 
 1. **Bölgeden keşif:** Ana Sayfa veya Bölgeler → Üsküdar → kategori altındaki yer → yer detayı → kaynak / dış harita.
 2. **Hobiden keşif:** Ana Sayfa → Bisiklet → farklı bölgelerdeki bisiklet yerleri → yer detayı.
-3. **Misafirden kaydetmeye:** Yer/blog/aktivite → Kaydet → demo giriş → bekleyen kayıt tamamlanır → Kaydedilenler koleksiyonu. Gerçek sürümde bu noktaya hesap servisi bağlanır.
-4. **Yazı paylaşımı:** Topluluk → Oluştur → misafirse giriş → form → doğrulama → cihazdaki yazı listesi. Ortak yayın ve moderasyon davranışı sonraki görevde kesinleşir.
+3. **Misafirden kaydetmeye:** Yer/blog/aktivite → Kaydet → gerçek giriş → bekleyen kayıt tamamlanır → hesaba ait Kaydedilenler koleksiyonu.
+4. **Yazı paylaşımı:** Topluluk → Oluştur → misafirse giriş → form → doğrulama → Yazılarım / onay bekliyor. Ortak yayın kararı: kullanıcı onaya gönderir, admin onaylar/reddeder; yayındaki yazıyı kaldırabilir. Sunucu akışı ddd.md dosyasında tanımlıdır.
 5. **Tercih kalıcılığı:** Ayarlar → dil/tema seç → uygulamayı yeniden aç → ana sayfa seçilen dil/temayla açılır.
 6. **Boş veya hatalı durum:** Aramada eşleşme yoksa boş sonuç; nokta doğrulanmayan kategoride gerekçe; hava servisi başarısızsa hata; fotoğraf yüklenmezse görsel yedeği; dış bağlantı başarısızsa geri bildirim.
 
 ## Yer İçeriği Şablonu
 
-Şablon mevcut [researchedContent.ts](../src/data/researchedContent.ts) yapısıyla eşleşir. Katalog her yere bölge kapak fotoğrafını ekler. Mekâna özgü fotoğraf kullanılacaksa görsel kaynağı/lisansı [görsel kaynakları belgesinde](ASSET_CREDITS.md) ayrıca kaydedilir.
+Şablon mevcut [researchedContent.ts](../src/data/researchedContent.ts) yapısıyla eşleşir. Katalog 60 mekân/kıyı fotoğrafı, üç çevre fotoğrafı ve bir bölge kapağı kullanır. Görsel niteliği ve kaynağı/lisansı [görsel kaynakları belgesinde](ASSET_CREDITS.md) ayrıca kaydedilir.
 
 | Alan | İçerik / kural |
 | --- | --- |

@@ -3,6 +3,7 @@
   "compilerOptions": {
     "strict": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "ignoreDeprecations": "6.0"
   },
   "exclude": ["node_modules", "dist", "tests"]

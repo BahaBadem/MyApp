@@ -173,16 +173,20 @@ export function Button({
   onPress,
   icon,
   secondary = false,
+  disabled = false,
 }: {
   title: string;
   onPress: () => void;
   icon?: IconName;
   secondary?: boolean;
+  disabled?: boolean;
 }) {
   const { colors: c, language } = useGezgin();
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => ({
         backgroundColor: secondary ? c.primarySoft : c.primary,
@@ -194,7 +198,7 @@ export function Button({
         alignItems: "center",
         justifyContent: "center",
         gap: 9,
-        opacity: pressed ? 0.75 : 1,
+        opacity: disabled ? 0.5 : pressed ? 0.75 : 1,
       })}
     >
       {!!icon && (
@@ -276,11 +280,12 @@ export function Photo({
   style?: StyleProp<ViewStyle>;
   dim?: boolean;
 }) {
-  const [failed, setFailed] = useState(false);
+  const [failedUri, setFailedUri] = useState<string | null>(null);
+  const failed = !uri.trim() || failedUri === uri;
   return (
     <ImageBackground
       source={failed ? undefined : { uri }}
-      onError={() => setFailed(true)}
+      onError={() => setFailedUri(uri)}
       style={[
         {
           backgroundColor: "#7C9187",

@@ -1,7 +1,6 @@
 import React from "react";
 import { Pressable, Text, View } from "react-native";
 import { useGezgin } from "../state/GezginContext";
-import { categories, places } from "../data/catalog";
 import { BackRow, Button, Card, Empty, Heading, Label } from "../components/ui";
 import { ArticleCard, PlaceRow } from "../components/content";
 import { Icon } from "../components/Icon";
@@ -17,6 +16,9 @@ export default function SavedScreen() {
     articles,
     collection,
     setCollection,
+    categories,
+    places,
+    profile,
     openAuth,
     setDetail,
   } = useGezgin();
@@ -51,7 +53,7 @@ export default function SavedScreen() {
         title={collection ? titles[collection] : t.savedTitle}
         subtitle={t.savedSubtitle}
       />
-      {!state.demoName && (
+      {!profile && (
         <Card style={{ padding: 22, marginBottom: 20, gap: 14 }}>
           <Text
             style={{
@@ -69,7 +71,7 @@ export default function SavedScreen() {
           <Button title={t.signIn} icon="person" onPress={openAuth} />
         </Card>
       )}
-      {collection && state.demoName ? (
+      {collection && profile ? (
         <View style={{ gap: 12 }}>
           {collection === "blogs"
             ? selectedBlogs.map((article) => (
@@ -153,7 +155,7 @@ export default function SavedScreen() {
               accessibilityRole="button"
               key={item.kind}
               onPress={() =>
-                state.demoName ? setCollection(item.kind) : openAuth()
+                profile ? setCollection(item.kind) : openAuth()
               }
             >
               <Card
@@ -186,7 +188,7 @@ export default function SavedScreen() {
                     {item.subtitle}
                   </Text>
                   <Text style={{ color: c.primary, fontSize: 11 }}>
-                    {state.demoName ? counts[item.kind] : 0} {t.item}
+                    {profile ? counts[item.kind] : 0} {t.item}
                   </Text>
                 </View>
                 <Icon name="chevron" color={c.muted} />
